@@ -1,0 +1,37 @@
+#pragma once
+#include <iostream>
+#include <string>
+#include <vector>
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <queue>
+#include <functional>
+#include <future>
+
+//template <class F, class Args...>
+class ThreadPool
+{
+private:
+	bool stop;
+	uint8_t thread_count;
+	std::vector<std::thread> threads;
+	std::queue<std::move_only_function<void()>> tasks;
+	std::mutex queue_mutex;
+	std::condition_variable condition;
+
+public:
+
+	void test(std::string say);
+
+	ThreadPool(uint8_t count = 4) : thread_count(count), threads(count)
+	{
+		stop = false;
+	};
+
+	template <typename F, typename... Args>
+	void add_task(F&& f, Args&&... args)
+	{
+		std::packaged_task<decltype(f)> task(std::forward<F>(f), std::forward<Args>(args)...);
+	};
+};
