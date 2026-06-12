@@ -34,5 +34,6 @@ public:
 	{
 		auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)](){ return f(args...); };
 		std::packaged_task task(std::move(func));
+		std::future task_future = task.get_future();
 	};
 };
