@@ -1,0 +1,3 @@
+/home/skippy/multi_threading_cpp/build/CMakeFiles/multi_thread.dir
+/home/skippy/multi_threading_cpp/build/CMakeFiles/edit_cache.dir
+/home/skippy/multi_threading_cpp/build/CMakeFiles/rebuild_cache.dir

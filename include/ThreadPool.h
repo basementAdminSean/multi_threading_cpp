@@ -32,6 +32,7 @@ public:
 	template <typename F, typename... Args>
 	void add_task(F&& f, Args&&... args)
 	{
-		std::packaged_task<decltype(f)> task(std::forward<F>(f), std::forward<Args>(args)...);
+		auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)](){ return f(args...); };
+		std::packaged_task task(std::move(func));
 	};
 };

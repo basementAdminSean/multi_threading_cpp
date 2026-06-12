@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/skippy/multi_threading_cpp/build/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
