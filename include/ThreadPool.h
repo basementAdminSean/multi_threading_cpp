@@ -22,6 +22,7 @@ private:
 
 public:
 
+	void run();
 	void test(std::string say);
 
 	ThreadPool(uint8_t count = 4) : thread_count(count), threads(count)
@@ -30,10 +31,15 @@ public:
 	};
 
 	template <typename F, typename... Args>
-	void add_task(F&& f, Args&&... args)
+	auto add_task(F&& f, Args&&... args)
 	{
 		auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)](){ return f(args...); };
+
 		std::packaged_task task(std::move(func));
 		std::future task_future = task.get_future();
+
+		tasks.emplace(std::move(task));
+
+		return task_future;
 	};
 };
