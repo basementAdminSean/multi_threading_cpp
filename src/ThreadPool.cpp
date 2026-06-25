@@ -1,6 +1,7 @@
 #include "ThreadPool.h"
 #include <iostream>
 #include <string>
+#include <thread>
 
 void ThreadPool::test(std::string say)
 {
@@ -9,9 +10,10 @@ void ThreadPool::test(std::string say)
 
 void ThreadPool::start_threads()
 {
-	for (auto& thread : threads)
+	for (int i = 0; i < thread_count; i++)
 	{
-
+		std::thread t(run());
+		threads.push_back()
 	}
 }
 
