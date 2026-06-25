@@ -22,13 +22,11 @@ private:
 
 public:
 
+	void start_threads();
 	void run();
 	void test(std::string say);
 
-	ThreadPool(uint8_t count = 4) : thread_count(count), threads(count)
-	{
-		stop = false;
-	};
+	ThreadPool(uint8_t count = 4, bool stop_val = false) : thread_count(count), stop(stop_val) {};
 
 	template <typename F, typename... Args>
 	auto add_task(F&& f, Args&&... args)
