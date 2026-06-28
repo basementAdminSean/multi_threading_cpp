@@ -15,7 +15,6 @@ class ThreadPool
 private:
 	bool stop;
 	uint8_t thread_count;
-	std::vector<std::thread> threads;
 	std::queue<std::move_only_function<void()>> tasks;
 	std::mutex queue_mutex;
 	std::condition_variable condition;

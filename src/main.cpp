@@ -3,6 +3,8 @@
 #include <string>
 #include <iostream>
 #include <iomanip>
+#include <thread>
+#include <chrono>
 
 using std::string;
 using std::cout;
@@ -15,7 +17,11 @@ void say_hi(std::string name)
 
 int main()
 {
+
+	using namespace std::chrono_literals;
+
 	ThreadPool T;
+	T.start_threads();
 
 	auto func = [&T](auto&... args) { T.test(args...); };
 
@@ -24,6 +30,8 @@ int main()
 	auto func2 = &say_hi;
 
 	T.add_task(func2, "Sean");
+
+	std::this_thread::sleep_for(2000ms);
 
 	return 0;
 }
