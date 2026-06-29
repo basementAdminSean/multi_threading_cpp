@@ -13,14 +13,17 @@
 class ThreadPool
 {
 private:
-	bool stop;
+	std::atomic<bool> stop;
 	uint8_t thread_count;
+	std::vector<std::thread> threads;
 	std::queue<std::move_only_function<void()>> tasks;
 	std::mutex queue_mutex;
 	std::condition_variable condition;
 
 public:
 
+	bool end() { return stop; };
+	void stop_threads();
 	void start_threads();
 	void run();
 	void test(std::string say);
@@ -30,12 +33,15 @@ public:
 	template <typename F, typename... Args>
 	auto add_task(F&& f, Args&&... args)
 	{
-		auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)](){ return f(args...); };
+		std::unique_lock<std::mutex> mtx(queue_mutex, std::defer_lock);
+		auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)]() mutable { return f(args...); };
 
 		std::packaged_task task(std::move(func));
 		std::future task_future = task.get_future();
 
+		mtx.lock();
 		tasks.emplace(std::move(task));
+		mtx.unlock();
 
 		return task_future;
 	};

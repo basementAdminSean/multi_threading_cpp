@@ -6,8 +6,6 @@
 
 void ThreadPool::test(std::string say)
 {
-	std::unique_lock<std::mutex> mtx(cout_mtx);
-
 	std::cout << "You said \'" << say << "\'?" << std::endl;
 }
 
@@ -16,7 +14,17 @@ void ThreadPool::start_threads()
 	for (int i = 0; i < thread_count; i++)
 	{
 		std::thread t(&ThreadPool::run, this);
-		t.detach();
+		threads.emplace_back(std::move(t));
+	}
+}
+
+void ThreadPool::stop_threads()
+{
+	stop = true;
+
+	for (std::thread& t : threads)
+	{
+		t.join();
 	}
 }
 
@@ -26,15 +34,12 @@ void ThreadPool::run()
 	std::unique_lock<std::mutex> mtx(queue_mutex, std::defer_lock);
 	std::move_only_function<void()> task;
 
-	std::cout << "I am running..." << std::endl;
-
-	while (!stop)
+	do 
 	{
-		//use lock, check queue, execute task
+		mtx.lock();
+
 		if (!tasks.empty())
 		{
-			mtx.lock();
-
 			task = std::move(tasks.front());
 			tasks.pop();
 
@@ -42,5 +47,10 @@ void ThreadPool::run()
 
 			task();
 		}
-	}
+		else
+		{
+			mtx.unlock();
+		}
+
+	} while (!stop);
 }
