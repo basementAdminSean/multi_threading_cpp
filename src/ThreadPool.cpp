@@ -28,7 +28,7 @@ void ThreadPool::stop_threads()
 	}
 }
 
-//initialize threads with this function
+//generic run function for all threads in pool which grabs tasks
 void ThreadPool::run()
 {
 	std::unique_lock<std::mutex> mtx(queue_mutex, std::defer_lock);

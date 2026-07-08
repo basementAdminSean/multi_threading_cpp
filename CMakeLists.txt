@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.30)
 project(MyThreadPool CXX)
 
 # Force C++23 so you can use modern STL features (ranges, concepts, etc.)

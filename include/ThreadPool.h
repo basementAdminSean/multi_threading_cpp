@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include <iomanip>
 #include <string>
 #include <vector>
 #include <thread>
@@ -34,7 +35,17 @@ public:
 	auto add_task(F&& f, Args&&... args)
 	{
 		std::unique_lock<std::mutex> mtx(queue_mutex, std::defer_lock);
-		auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)]() mutable { return f(args...); };
+
+		//if (class_check(args...[0]))
+		//{
+			//std::cout << "This is a class..." << std::endl;
+			auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)]() mutable { return f(std::move(args...)); };
+		//}
+		//else
+		//{
+	//		std::cout << "This is not a class..." << std::endl;
+		//	auto func = [f = std::forward<F>(f), ...args = std::forward<Args>(args)]() mutable { return f(std::move(args...)); };
+		//}
 
 		std::packaged_task task(std::move(func));
 		std::future task_future = task.get_future();
@@ -46,3 +57,9 @@ public:
 		return task_future;
 	};
 };
+
+template <typename T>
+bool class_check(T&& arg)
+{
+	return std::is_class_v<T>;
+}
